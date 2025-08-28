@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Artesã Próspera</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-content">
+                <h1 class="dashboard-title">DASHBOARD ARTESÃ PRÓSPERA</h1>
+                <div class="header-metrics">
+                    <div class="metric-item">
+                        <span class="metric-label">Progresso Geral</span>
+                        <span class="metric-value" id="progress-general">0%</span>
+                    </div>
+                    <div class="metric-item">
+                        <span class="metric-label">Total de Atividades</span>
+                        <span class="metric-value" id="total-activities">0</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Filters Section -->
+        <section class="filters-section">
+            <div class="filters-container">
+                <div class="filter-group">
+                    <label class="form-label">Fase</label>
+                    <select id="filter-fase" class="form-control filter-select">
+                        <option value="">Todas as fases</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="form-label">Responsável</label>
+                    <select id="filter-responsavel" class="form-control filter-select">
+                        <option value="">Todos responsáveis</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="form-label">Status</label>
+                    <select id="filter-status" class="form-control filter-select">
+                        <option value="">Todos status</option>
+                        <option value="A fazer">A fazer</option>
+                        <option value="Em andamento">Em andamento</option>
+                        <option value="Concluído">Concluído</option>
+                        <option value="Pausado">Pausado</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="form-label">Prioridade</label>
+                    <select id="filter-prioridade" class="form-control filter-select">
+                        <option value="">Todas prioridades</option>
+                        <option value="CRÍTICA">CRÍTICA</option>
+                        <option value="ALTA">ALTA</option>
+                        <option value="MÉDIA">MÉDIA</option>
+                        <option value="BAIXA">BAIXA</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <input type="text" id="search-input" class="form-control" placeholder="Buscar atividade...">
+                </div>
+                <div class="filter-group">
+                    <button id="clear-filters" class="btn btn--secondary">Limpar Filtros</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Statistics Cards -->
+        <section class="stats-section">
+            <div class="stats-grid">
+                <div class="stat-card stat-total">
+                    <div class="stat-icon">📊</div>
+                    <div class="stat-content">
+                        <div class="stat-value" id="stat-total">0</div>
+                        <div class="stat-label">TOTAL DE ATIVIDADES</div>
+                    </div>
+                </div>
+                <div class="stat-card stat-completed">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-content">
+                        <div class="stat-value" id="stat-completed">0</div>
+                        <div class="stat-label">CONCLUÍDAS</div>
+                    </div>
+                </div>
+                <div class="stat-card stat-progress">
+                    <div class="stat-icon">🔄</div>
+                    <div class="stat-content">
+                        <div class="stat-value" id="stat-progress">0</div>
+                        <div class="stat-label">EM ANDAMENTO</div>
+                    </div>
+                </div>
+                <div class="stat-card stat-overdue">
+                    <div class="stat-icon">⚠️</div>
+                    <div class="stat-content">
+                        <div class="stat-value" id="stat-overdue">0</div>
+                        <div class="stat-label">ATRASADAS</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Left Panel - Table -->
+            <div class="table-panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">ATIVIDADES DO PROJETO</h2>
+                    <button id="export-csv" class="btn btn--primary">Exportar CSV</button>
+                </div>
+                <div class="table-container">
+                    <table class="activities-table" id="activities-table">
+                        <thead>
+                            <tr>
+                                <th class="sortable" data-column="ID">ID</th>
+                                <th class="sortable" data-column="Fase">FASE</th>
+                                <th class="sortable" data-column="Atividade">ATIVIDADE</th>
+                                <th class="sortable" data-column="Data_Inicio">DATA INÍCIO</th>
+                                <th class="sortable" data-column="Data_Fim">DATA FIM</th>
+                                <th class="sortable" data-column="Duracao_Dias">DURAÇÃO</th>
+                                <th class="sortable" data-column="Responsavel">RESPONSÁVEL</th>
+                                <th class="sortable" data-column="Status">STATUS</th>
+                                <th class="sortable" data-column="Prioridade">PRIORIDADE</th>
+                            </tr>
+                        </thead>
+                        <tbody id="activities-tbody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Right Panel - Charts and Timeline -->
+            <div class="charts-panel">
+                <!-- Timeline -->
+                <div class="timeline-section">
+                    <h3 class="section-title">LINHA DO TEMPO</h3>
+                    <div class="timeline-container" id="timeline-container">
+                        <!-- Timeline items will be generated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h4 class="chart-title">PROGRESSO POR FASE</h4>
+                        <div class="chart-container" style="height: 300px; position: relative;">
+                            <canvas id="progress-chart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <h4 class="chart-title">DISTRIBUIÇÃO POR RESPONSÁVEL</h4>
+                        <div class="chart-container" style="height: 300px; position: relative;">
+                            <canvas id="responsible-chart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <h4 class="chart-title">ATIVIDADES POR PRIORIDADE</h4>
+                        <div class="chart-container" style="height: 300px; position: relative;">
+                            <canvas id="priority-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div class="modal hidden" id="edit-modal">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Editar Atividade</h3>
+                <button class="modal-close" id="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Status</label>
+                    <select id="edit-status" class="form-control">
+                        <option value="A fazer">A fazer</option>
+                        <option value="Em andamento">Em andamento</option>
+                        <option value="Concluído">Concluído</option>
+                        <option value="Pausado">Pausado</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Data de Conclusão</label>
+                    <input type="date" id="edit-data-conclusao" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Resultado/Observações</label>
+                    <textarea id="edit-resultado" class="form-control" rows="3" placeholder="Descreva o resultado ou observações..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="save-changes" class="btn btn--primary">Salvar Alterações</button>
+                <button id="cancel-edit" class="btn btn--secondary">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
